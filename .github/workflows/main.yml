@@ -15,11 +15,16 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: 8.10.2
+      - name: Unzip project
+        run: |
+          if ! find . -name settings.gradle.kts | grep -q .; then
+            unzip -q -o TrebuchetClone.zip
+          fi
       - name: Find project folder
         id: find
         run: |
-          f=$(find . -name settings.gradle.kts -not -path "*/node_modules/*" | head -n1)
-          if [ -z "$f" ]; then echo "settings.gradle.kts não encontrado. Os arquivos do projeto foram enviados?"; ls -R | head -50; exit 1; fi
+          f=$(find . -name settings.gradle.kts | head -n1)
+          if [ -z "$f" ]; then echo "projeto não encontrado"; ls -R | head -50; exit 1; fi
           echo "dir=$(dirname "$f")" >> "$GITHUB_OUTPUT"
       - name: Build debug APK
         working-directory: ${{ steps.find.outputs.dir }}
